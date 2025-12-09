@@ -30,6 +30,8 @@ Partial Class Form1
         Me.lblfooter1 = New System.Windows.Forms.Label()
         Me.Guna2ContextMenuStrip1 = New Guna.UI2.WinForms.Guna2ContextMenuStrip()
         Me.SettingsToolStripMenuItem = New System.Windows.Forms.ToolStripMenuItem()
+        Me.ViewToolStripMenuItem = New System.Windows.Forms.ToolStripMenuItem()
+        Me.ListOfExamRetaToolStripMenuItem = New System.Windows.Forms.ToolStripMenuItem()
         Me.MasterPanel.SuspendLayout()
         Me.Guna2CustomGradientPanel1.SuspendLayout()
         Me.Guna2ContextMenuStrip1.SuspendLayout()
@@ -117,7 +119,7 @@ Partial Class Form1
         '
         'Guna2ContextMenuStrip1
         '
-        Me.Guna2ContextMenuStrip1.Items.AddRange(New System.Windows.Forms.ToolStripItem() {Me.SettingsToolStripMenuItem})
+        Me.Guna2ContextMenuStrip1.Items.AddRange(New System.Windows.Forms.ToolStripItem() {Me.SettingsToolStripMenuItem, Me.ViewToolStripMenuItem})
         Me.Guna2ContextMenuStrip1.Name = "Guna2ContextMenuStrip1"
         Me.Guna2ContextMenuStrip1.RenderStyle.ArrowColor = System.Drawing.Color.FromArgb(CType(CType(151, Byte), Integer), CType(CType(143, Byte), Integer), CType(CType(255, Byte), Integer))
         Me.Guna2ContextMenuStrip1.RenderStyle.BorderColor = System.Drawing.Color.Gainsboro
@@ -128,13 +130,28 @@ Partial Class Form1
         Me.Guna2ContextMenuStrip1.RenderStyle.SelectionForeColor = System.Drawing.Color.White
         Me.Guna2ContextMenuStrip1.RenderStyle.SeparatorColor = System.Drawing.Color.Gainsboro
         Me.Guna2ContextMenuStrip1.RenderStyle.TextRenderingHint = System.Drawing.Text.TextRenderingHint.SystemDefault
-        Me.Guna2ContextMenuStrip1.Size = New System.Drawing.Size(117, 26)
+        Me.Guna2ContextMenuStrip1.Size = New System.Drawing.Size(117, 48)
         '
         'SettingsToolStripMenuItem
         '
         Me.SettingsToolStripMenuItem.Name = "SettingsToolStripMenuItem"
         Me.SettingsToolStripMenuItem.Size = New System.Drawing.Size(116, 22)
         Me.SettingsToolStripMenuItem.Text = "Settings"
+        Me.SettingsToolStripMenuItem.Visible = False
+        '
+        'ViewToolStripMenuItem
+        '
+        Me.ViewToolStripMenuItem.DropDownItems.AddRange(New System.Windows.Forms.ToolStripItem() {Me.ListOfExamRetaToolStripMenuItem})
+        Me.ViewToolStripMenuItem.Name = "ViewToolStripMenuItem"
+        Me.ViewToolStripMenuItem.Size = New System.Drawing.Size(116, 22)
+        Me.ViewToolStripMenuItem.Text = "View"
+        Me.ViewToolStripMenuItem.Visible = False
+        '
+        'ListOfExamRetaToolStripMenuItem
+        '
+        Me.ListOfExamRetaToolStripMenuItem.Name = "ListOfExamRetaToolStripMenuItem"
+        Me.ListOfExamRetaToolStripMenuItem.Size = New System.Drawing.Size(208, 22)
+        Me.ListOfExamRetaToolStripMenuItem.Text = "List of AAA exam retakers"
         '
         'Form1
         '
@@ -163,4 +180,6 @@ Partial Class Form1
     Friend WithEvents lblfooter1 As Label
     Friend WithEvents Guna2ContextMenuStrip1 As Guna.UI2.WinForms.Guna2ContextMenuStrip
     Friend WithEvents SettingsToolStripMenuItem As ToolStripMenuItem
+    Friend WithEvents ViewToolStripMenuItem As ToolStripMenuItem
+    Friend WithEvents ListOfExamRetaToolStripMenuItem As ToolStripMenuItem
 End Class

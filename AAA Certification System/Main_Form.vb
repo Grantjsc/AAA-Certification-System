@@ -26,6 +26,8 @@
     Private Sub btnLogout_Click(sender As Object, e As EventArgs) Handles btnLogout.Click
         Me.Close()
         Load_Login()
+        Form1.ViewToolStripMenuItem.Visible = False
+        Form1.SettingsToolStripMenuItem.Visible = False
     End Sub
 
     Private Sub Main_Form_Load(sender As Object, e As EventArgs) Handles Me.Load

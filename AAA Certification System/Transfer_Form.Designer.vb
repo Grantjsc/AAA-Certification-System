@@ -50,7 +50,7 @@ Partial Class Transfer_Form
         Me.cboValueStream.ForeColor = System.Drawing.Color.FromArgb(CType(CType(68, Byte), Integer), CType(CType(88, Byte), Integer), CType(CType(112, Byte), Integer))
         Me.cboValueStream.ItemHeight = 30
         Me.cboValueStream.Items.AddRange(New Object() {"TR/TE", "SQUARE NANO", "PICO/SMF/BARRIER", "CERAMIC FUSE", "THIN FILM", "REED SWITCH", "PLANT QUALITY", "ALL"})
-        Me.cboValueStream.Location = New System.Drawing.Point(586, 159)
+        Me.cboValueStream.Location = New System.Drawing.Point(586, 187)
         Me.cboValueStream.Name = "cboValueStream"
         Me.cboValueStream.ShadowDecoration.BorderRadius = 20
         Me.cboValueStream.ShadowDecoration.Depth = 10
@@ -66,8 +66,9 @@ Partial Class Transfer_Form
         Me.DataGridView1.Anchor = CType((((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Bottom) _
             Or System.Windows.Forms.AnchorStyles.Left) _
             Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
+        Me.DataGridView1.ClipboardCopyMode = System.Windows.Forms.DataGridViewClipboardCopyMode.EnableAlwaysIncludeHeaderText
         Me.DataGridView1.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize
-        Me.DataGridView1.Location = New System.Drawing.Point(43, 203)
+        Me.DataGridView1.Location = New System.Drawing.Point(43, 229)
         Me.DataGridView1.Name = "DataGridView1"
         Me.DataGridView1.ReadOnly = True
         DataGridViewCellStyle1.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft
@@ -78,7 +79,8 @@ Partial Class Transfer_Form
         DataGridViewCellStyle1.SelectionForeColor = System.Drawing.SystemColors.HighlightText
         DataGridViewCellStyle1.WrapMode = System.Windows.Forms.DataGridViewTriState.[True]
         Me.DataGridView1.RowHeadersDefaultCellStyle = DataGridViewCellStyle1
-        Me.DataGridView1.Size = New System.Drawing.Size(772, 476)
+        Me.DataGridView1.RowHeadersVisible = False
+        Me.DataGridView1.Size = New System.Drawing.Size(772, 450)
         Me.DataGridView1.TabIndex = 162
         '
         'lblDay
@@ -87,7 +89,7 @@ Partial Class Transfer_Form
         Me.lblDay.BackColor = System.Drawing.Color.Transparent
         Me.lblDay.Font = New System.Drawing.Font("Lucida Fax", 14.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.lblDay.ForeColor = System.Drawing.Color.DimGray
-        Me.lblDay.Location = New System.Drawing.Point(39, 168)
+        Me.lblDay.Location = New System.Drawing.Point(39, 196)
         Me.lblDay.Name = "lblDay"
         Me.lblDay.Size = New System.Drawing.Size(130, 22)
         Me.lblDay.TabIndex = 161
@@ -97,16 +99,15 @@ Partial Class Transfer_Form
         'Label4
         '
         Me.Label4.Anchor = System.Windows.Forms.AnchorStyles.Top
-        Me.Label4.AutoSize = True
         Me.Label4.BackColor = System.Drawing.Color.Transparent
-        Me.Label4.Font = New System.Drawing.Font("Impact", 32.25!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.Label4.Font = New System.Drawing.Font("Impact", 27.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.Label4.ForeColor = System.Drawing.Color.SeaGreen
-        Me.Label4.Location = New System.Drawing.Point(204, 15)
+        Me.Label4.Location = New System.Drawing.Point(12, 15)
         Me.Label4.Name = "Label4"
-        Me.Label4.Size = New System.Drawing.Size(450, 53)
+        Me.Label4.Size = New System.Drawing.Size(837, 53)
         Me.Label4.TabIndex = 159
-        Me.Label4.Text = "LIST OF RE-CERTIFICATION"
-        Me.Label4.TextAlign = System.Drawing.ContentAlignment.MiddleRight
+        Me.Label4.Text = "ASSOCIATES DUE FOR RE-CERTIFICATION"
+        Me.Label4.TextAlign = System.Drawing.ContentAlignment.MiddleCenter
         '
         'Guna2CustomGradientPanel1
         '
@@ -136,7 +137,7 @@ Partial Class Transfer_Form
         Me.Guna2GroupBox1.CustomBorderColor = System.Drawing.Color.SeaGreen
         Me.Guna2GroupBox1.Font = New System.Drawing.Font("Segoe UI Semibold", 15.75!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.Guna2GroupBox1.ForeColor = System.Drawing.Color.White
-        Me.Guna2GroupBox1.Location = New System.Drawing.Point(43, 29)
+        Me.Guna2GroupBox1.Location = New System.Drawing.Point(43, 71)
         Me.Guna2GroupBox1.Name = "Guna2GroupBox1"
         Me.Guna2GroupBox1.ShadowDecoration.BorderRadius = 20
         Me.Guna2GroupBox1.ShadowDecoration.Depth = 15
@@ -152,7 +153,7 @@ Partial Class Transfer_Form
         Me.lblCount.BackColor = System.Drawing.Color.Transparent
         Me.lblCount.Font = New System.Drawing.Font("Impact", 30.0!)
         Me.lblCount.ForeColor = System.Drawing.Color.DimGray
-        Me.lblCount.Location = New System.Drawing.Point(8, 39)
+        Me.lblCount.Location = New System.Drawing.Point(7, 40)
         Me.lblCount.Name = "lblCount"
         Me.lblCount.Size = New System.Drawing.Size(143, 67)
         Me.lblCount.TabIndex = 186
@@ -166,7 +167,7 @@ Partial Class Transfer_Form
         Me.Label1.BackColor = System.Drawing.Color.Transparent
         Me.Label1.Font = New System.Drawing.Font("Lucida Fax", 14.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.Label1.ForeColor = System.Drawing.Color.DimGray
-        Me.Label1.Location = New System.Drawing.Point(368, 166)
+        Me.Label1.Location = New System.Drawing.Point(368, 194)
         Me.Label1.Name = "Label1"
         Me.Label1.Size = New System.Drawing.Size(212, 22)
         Me.Label1.TabIndex = 179

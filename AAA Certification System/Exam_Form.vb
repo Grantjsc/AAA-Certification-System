@@ -31,6 +31,7 @@ Public Class Exam_Form
         Get_Attempt_and_Trial()
         SelectRandom()
 
+        preventClose = True
     End Sub
 
     Private Sub btnGood_DoubleClick(sender As Object, e As EventArgs) Handles btnGood.DoubleClick

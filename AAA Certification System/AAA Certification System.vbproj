@@ -6,7 +6,7 @@
     <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
     <ProjectGuid>{231FC180-BD56-4ADE-94BE-21BE667D4BBB}</ProjectGuid>
     <OutputType>WinExe</OutputType>
-    <StartupObject>AAA_Certification_System.My.MyApplication</StartupObject>
+    <StartupObject>AAA_Certification_System.Form1</StartupObject>
     <RootNamespace>AAA_Certification_System</RootNamespace>
     <AssemblyName>AAA Certification System</AssemblyName>
     <FileAlignment>512</FileAlignment>
@@ -29,7 +29,7 @@
     <PublisherName>Littelfuse Philippines %28TSG%29 - Grant Catapang</PublisherName>
     <CreateWebPageOnPublish>true</CreateWebPageOnPublish>
     <WebPage>installer.htm</WebPage>
-    <ApplicationRevision>4</ApplicationRevision>
+    <ApplicationRevision>14</ApplicationRevision>
     <ApplicationVersion>1.0.0.%2a</ApplicationVersion>
     <UseApplicationTrust>false</UseApplicationTrust>
     <CreateDesktopShortcut>true</CreateDesktopShortcut>
@@ -82,6 +82,9 @@
   </PropertyGroup>
   <PropertyGroup>
     <SignManifests>true</SignManifests>
+  </PropertyGroup>
+  <PropertyGroup>
+    <ApplicationManifest>My Project\app.manifest</ApplicationManifest>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="EPPlus, Version=7.7.0.0, Culture=neutral, PublicKeyToken=ea159fdaa78159a1, processorArchitecture=MSIL">
@@ -179,6 +182,12 @@
     <Compile Include="ExamResult_Form.vb">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="ExamRetaker_Form.Designer.vb">
+      <DependentUpon>ExamRetaker_Form.vb</DependentUpon>
+    </Compile>
+    <Compile Include="ExamRetaker_Form.vb">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Exam_Form.Designer.vb">
       <DependentUpon>Exam_Form.vb</DependentUpon>
     </Compile>
@@ -248,11 +257,6 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="My Project\AssemblyInfo.vb" />
-    <Compile Include="My Project\Application.Designer.vb">
-      <AutoGen>True</AutoGen>
-      <DependentUpon>Application.myapp</DependentUpon>
-      <DesignTime>True</DesignTime>
-    </Compile>
     <Compile Include="My Project\Resources.Designer.vb">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
@@ -288,6 +292,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="ExamResult_Form.resx">
       <DependentUpon>ExamResult_Form.vb</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="ExamRetaker_Form.resx">
+      <DependentUpon>ExamRetaker_Form.vb</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Exam_Form.resx">
       <DependentUpon>Exam_Form.vb</DependentUpon>
@@ -348,9 +355,9 @@
     <None Include="AAA_Certification_SystemDataSet.xss">
       <DependentUpon>AAA_Certification_SystemDataSet.xsd</DependentUpon>
     </None>
+    <None Include="My Project\app.manifest" />
     <None Include="My Project\Application.myapp">
       <Generator>MyApplicationCodeGenerator</Generator>
-      <LastGenOutput>Application.Designer.vb</LastGenOutput>
     </None>
     <None Include="My Project\Settings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>

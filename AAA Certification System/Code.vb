@@ -24,13 +24,21 @@ Module Funtion_Module
         Select Case Access_Level
             Case "Admin"
                 Main_Form.btnUpdate.Visible = True
+
+                Form1.ViewToolStripMenuItem.Visible = True
+                Form1.SettingsToolStripMenuItem.Visible = True
             Case "LT"
                 Main_Form.btnUpdate.Visible = False
+
+                Form1.ViewToolStripMenuItem.Visible = True
+                Form1.SettingsToolStripMenuItem.Visible = True
 
             Case Else
                 Main_Form.btnTransfer.Visible = False
                 Main_Form.btnUpdate.Visible = False
                 Main_Form.btnView.Visible = False
+
+                Form1.SettingsToolStripMenuItem.Visible = True
         End Select
 
         With Main_Form
@@ -291,6 +299,38 @@ Module Funtion_Module
             .Show()
         End With
     End Sub
+
+    Sub Load_ExamRetaker()
+
+        Home_Form.Close()
+        Create_Form.Close()
+        Edit_Form.Close()
+        Transfer_Form.Close()
+        Update_Form.Close()
+
+        With ExamRetaker_Form
+            .TopLevel = False
+            Main_Form.MainPanel.Controls.Add(ExamRetaker_Form)
+            .WindowState = FormWindowState.Maximized
+            .BringToFront()
+            .Show()
+        End With
+    End Sub
+
+    '=====================< CODE For Closing the main Form >========================
+
+    ' Flag to enable/disable X button
+    Public preventClose As Boolean = False  ' Set to False when you want to allow closing
+
+    ' Function that checks and optionally cancels form close
+    Public Function PreventUserClosing(e As FormClosingEventArgs) As Boolean
+        If preventClose AndAlso e.CloseReason = CloseReason.UserClosing Then
+            e.Cancel = True ' Cancel the close action
+            Return True
+        End If
+        Return False
+    End Function
+
 End Module
 
 Module AppConfig_Module

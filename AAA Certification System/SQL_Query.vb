@@ -259,8 +259,18 @@ Module Query_Module
                 Dim dt As Object = Data.Rows(0).Item("AAA_Exp_Date")
 
 
+                Count_HM_Retake() ' count how many 
+
+                If Retake_Occ >= 1 Then
+                    MsgBox("You're now taking an exam retake for " & Home_Form.txtLine.Text & " " & Home_Form.txtStation.Text & " station." & vbNewLine &
+                           "Give it your best shot!" & vbNewLine & vbNewLine &
+                           "This is Retake #: " & (Retake_Occ + 1), MsgBoxStyle.Information)
+                End If
+
+
                 ' Check if AAA Exp Date is NULL and Test_Status is FAILED
                 If IsDBNull(dt) AndAlso Stat = "" Then
+
                     Select Case att
                         Case 0
                             MsgBox("This will be your 1st take of AAA exam. Good luck!", MsgBoxStyle.Information)
@@ -835,6 +845,9 @@ Module Query_Module
             'Dbconnection.Close()
             ConClose()
         End Try
+
+        CheckAndDeleteIncompleteExam(Exam_Form.lblName.Text, Exam_Form.lblLine.Text, Exam_Form.lblStation.Text, Exam_Attempt, Exam_Trial)
+
     End Sub
 
     Sub Update_Attempt_and_Trial()
@@ -1153,6 +1166,59 @@ Module Query_Module
     'End Sub
 
 
+    Public Sub CheckAndDeleteIncompleteExam(EmployeeName As String, Line As String, Station As String, Test_Attempt As Integer, Test_Trial As Integer)
+        Try
+            ConOpen()
+
+            ' Get the max Question_Num for the specific user and trial
+            Dim query As String = "
+            SELECT MAX(Question_Num) 
+            FROM AAA_Cert_ExamResult_tb 
+            WHERE EmployeeName = @EmployeeName 
+              AND Line = @Line 
+              AND Station = @Station 
+              AND Test_Attempt = @Test_Attempt 
+              AND Test_Trial = @Test_Trial"
+
+            Using cmd As New SqlCommand(query, Dbconnection)
+                cmd.Parameters.AddWithValue("@EmployeeName", EmployeeName)
+                cmd.Parameters.AddWithValue("@Line", Line)
+                cmd.Parameters.AddWithValue("@Station", Station)
+                cmd.Parameters.AddWithValue("@Test_Attempt", Test_Attempt)
+                cmd.Parameters.AddWithValue("@Test_Trial", Test_Trial)
+
+                Dim result = cmd.ExecuteScalar()
+                Dim maxQuestionNum As Integer = If(IsDBNull(result), 0, Convert.ToInt32(result))
+
+                ' Check condition and delete if needed
+                If maxQuestionNum < 50 Then
+                    Dim deleteQuery As String = "
+                    DELETE FROM AAA_Cert_ExamResult_tb 
+                    WHERE EmployeeName = @EmployeeName 
+                      AND Line = @Line 
+                      AND Station = @Station 
+                      AND Test_Attempt = @Test_Attempt 
+                      AND Test_Trial = @Test_Trial"
+
+                    Using deleteCmd As New SqlCommand(deleteQuery, Dbconnection)
+                        deleteCmd.Parameters.AddWithValue("@EmployeeName", EmployeeName)
+                        deleteCmd.Parameters.AddWithValue("@Line", Line)
+                        deleteCmd.Parameters.AddWithValue("@Station", Station)
+                        deleteCmd.Parameters.AddWithValue("@Test_Attempt", Test_Attempt)
+                        deleteCmd.Parameters.AddWithValue("@Test_Trial", Test_Trial)
+
+                        deleteCmd.ExecuteNonQuery()
+                    End Using
+                End If
+            End Using
+
+        Catch ex As Exception
+            MessageBox.Show("Error: " & ex.Message)
+        Finally
+            ConClose()
+        End Try
+    End Sub
+
 
     '=======================< FOR TrialResult_Form >=====================
 
@@ -1163,8 +1229,7 @@ Module Query_Module
             ' Retrieve trial results
             Dim query As String = "SELECT Test_Attempt, Test_Trial, COUNT(*) AS RightCount FROM AAA_Cert_ExamResult_tb WHERE Test_Attempt = @Attempt AND Judgement = 'Right' AND Employee_Number = @EmpNum AND Department = @Dept AND Line = @Line AND Station = @Station GROUP BY Test_Attempt, Test_Trial"
             Dim cmd As New SqlCommand(query, Dbconnection)
-            'cmd.Parameters.AddWithValue("@Exam_ID", Exam_ID)
-            cmd.Parameters.AddWithValue("@Attempt", Exam_Attempt) ' Example attempt value, update as needed
+            cmd.Parameters.AddWithValue("@Attempt", Exam_Attempt)
             cmd.Parameters.AddWithValue("@EmpNum", Home_Form.txtEmpNum.Text)
             cmd.Parameters.AddWithValue("@Dept", Home_Form.txtValueStream.Text)
             cmd.Parameters.AddWithValue("@Line", Home_Form.txtLine.Text)
@@ -1187,7 +1252,7 @@ Module Query_Module
 
             reader.Close()
 
-            ' Update trial results with the average score
+            ' Update trial results with calculated score
             For Each attempt In attemptResults.Keys
                 Dim trialResults = attemptResults(attempt)
                 For Each trial In trialResults.Keys
@@ -1204,33 +1269,21 @@ Module Query_Module
                 Next
             Next
 
-            ' Evaluate overall results
+            ' Evaluate overall results for each attempt
             For Each attempt In attemptResults.Keys
-                Dim totalRightQuery As String = "SELECT COUNT(*) FROM AAA_Cert_ExamResult_tb WHERE Test_Attempt = @Attempt AND Judgement = 'Right' AND Employee_Number = @EmpNum AND Department = @Dept AND Line = @Line AND Station = @Station"
-                Dim totalCmd As New SqlCommand(totalRightQuery, Dbconnection)
-                'totalCmd.Parameters.AddWithValue("@Exam_ID", Exam_ID)
-                totalCmd.Parameters.AddWithValue("@Attempt", attempt)
-                totalCmd.Parameters.AddWithValue("@EmpNum", Home_Form.txtEmpNum.Text)
-                totalCmd.Parameters.AddWithValue("@Dept", Home_Form.txtValueStream.Text)
-                totalCmd.Parameters.AddWithValue("@Line", Home_Form.txtLine.Text)
-                totalCmd.Parameters.AddWithValue("@Station", Home_Form.txtStation.Text)
+                Dim testStatus As String = "PASSED"
 
-                Dim totalRight As Integer = Convert.ToInt32(totalCmd.ExecuteScalar())
+                ' Check all trials; if any score < 90, set to FAILED
+                For Each trial In attemptResults(attempt).Keys
+                    Dim score As Double = (attemptResults(attempt)(trial) / 50) * 100
+                    If score < 90 Then
+                        testStatus = "FAILED"
+                        Exit For
+                    End If
+                Next
 
-                ' Dynamically check the total attempts
-                Dim totalAttemptQuery As String = "SELECT COUNT(*) FROM AAA_Cert_ExamResult_tb WHERE Test_Attempt = @Attempt AND Employee_Number = @EmpNum AND Department = @Dept AND Line = @Line AND Station = @Station"
-                Dim totalAttemptCmd As New SqlCommand(totalAttemptQuery, Dbconnection)
-                'totalAttemptCmd.Parameters.AddWithValue("@Exam_ID", Exam_ID)
-                totalAttemptCmd.Parameters.AddWithValue("@Attempt", attempt)
-                totalAttemptCmd.Parameters.AddWithValue("@EmpNum", Home_Form.txtEmpNum.Text)
-                totalAttemptCmd.Parameters.AddWithValue("@Dept", Home_Form.txtValueStream.Text)
-                totalAttemptCmd.Parameters.AddWithValue("@Line", Home_Form.txtLine.Text)
-                totalAttemptCmd.Parameters.AddWithValue("@Station", Home_Form.txtStation.Text)
-
-                Dim totalAttempt As Integer = Convert.ToInt32(totalAttemptCmd.ExecuteScalar())
-                Dim testStatus As String = If(totalAttempt > 0 AndAlso (totalRight / totalAttempt) * 100 >= 90, "PASSED", "FAILED")
+                ' Update judgement column and overall status
                 Dim testJudgementColumn As String = $"Test{attempt}_Judgement"
-
                 Dim statusUpdateQuery As String = $"UPDATE AAA_Cert_Masterlist_tb SET Test_Status = @TestStatus, {testJudgementColumn} = @TestStatus WHERE ID = @Exam_ID"
 
                 Using statusCmd As New SqlCommand(statusUpdateQuery, Dbconnection)
@@ -1239,7 +1292,7 @@ Module Query_Module
                     statusCmd.ExecuteNonQuery()
                 End Using
 
-                ' Update AAA_Exp_Date if Test_Status is PASSED
+                ' Update expiration date if passed
                 If testStatus = "PASSED" Then
                     Dim expDate As Date = Date.Today.AddYears(1)
                     Dim expDateQuery As String = "UPDATE AAA_Cert_Masterlist_tb SET AAA_Exp_Date = @ExpDate WHERE ID = @Exam_ID"
@@ -1258,6 +1311,7 @@ Module Query_Module
             ConClose()
         End Try
     End Sub
+
 
     Public TrialResult_TrialNumber As Integer
 
@@ -1438,6 +1492,8 @@ Module Query_Module
                     department = "THIN_FILM"
                 Case "REED SWITCH"
                     department = "REED_SWITCH"
+                Case "PLANT QUALITY"
+                    department = "PLANT_QUALITY"
                 Case Else
                     MessageBox.Show("Invalid Department Selected.")
                     Exit Sub
@@ -2905,5 +2961,269 @@ Module Query_Module
         End Try
     End Sub
 
+
+    '=======================< FOR ExamRetaker_Form >=====================
+
+    Sub Show_All_ExamRetaker()
+        Dim command As New SqlCommand("", Dbconnection)
+        Dim table As New DataTable
+
+        'Dbconnection.Open()
+        ConOpen()
+
+        If Dbconnection.State = ConnectionState.Open Then
+            command.Connection = Dbconnection
+            command.CommandText = "Select Employee_Number, EmployeeName, Department, Line, Station, Test_Status, 
+                                 Test1_Date, Test1_Result_Trial1, Test1_Result_Trial2, Test1_Result_Trial3, Test1_Judgement, 
+                                 Test2_Date, Test2_Result_Trial1, Test2_Result_Trial2, Test2_Result_Trial3, Test2_Judgement, 
+                                 Test3_Date, Test3_Result_Trial1, Test3_Result_Trial2, Test3_Result_Trial3, Test3_Judgement,
+                                 AAA_Exp_Date 
+                                 From AAA_Cert_Retaker_tb ORDER BY EmployeeName"
+
+            Dim rdr As SqlDataReader = command.ExecuteReader
+
+            table.Load(rdr)
+
+            ExamRetaker_Form.DataGridView1.DataSource = table
+
+            ' Bold the header cells
+            For Each column As DataGridViewColumn In ExamRetaker_Form.DataGridView1.Columns
+                column.HeaderCell.Style.Font = New Font("MS Reference Sans Serif", 10, FontStyle.Bold)
+                column.HeaderCell.Style.ForeColor = Color.White
+                column.HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter
+                column.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
+                column.DefaultCellStyle.Font = New Font("MS Reference Sans Serif", 8)
+            Next
+
+            ExamRetaker_Form.DataGridView1.Columns("Employee_Number").HeaderText = "Employee Number"
+            'ExamRetaker_Form.DataGridView1.Columns("Employee_Number").Width = 150 ' Set width in pixels
+            ExamRetaker_Form.DataGridView1.Columns("Employee_Number").AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells
+
+
+            ExamRetaker_Form.DataGridView1.Columns("EmployeeName").HeaderText = "Name"
+            ExamRetaker_Form.DataGridView1.Columns("EmployeeName").AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells
+            'ExamRetaker_Form.DataGridView1.Columns("EmployeeName").Width = 300 ' Set width in pixels
+            ExamRetaker_Form.DataGridView1.Columns("Department").HeaderText = "Department"
+            ExamRetaker_Form.DataGridView1.Columns("Department").AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells
+            ExamRetaker_Form.DataGridView1.Columns("Line").HeaderText = "Line"
+            ExamRetaker_Form.DataGridView1.Columns("Line").AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells
+            ExamRetaker_Form.DataGridView1.Columns("Station").HeaderText = "Station"
+
+            ExamRetaker_Form.DataGridView1.Columns("Test_Status").HeaderText = "Status"
+
+            ExamRetaker_Form.DataGridView1.Columns("Test1_Date").HeaderText = "1st Exam"
+            ExamRetaker_Form.DataGridView1.Columns("Test1_Result_Trial1").HeaderText = "Trial 1"
+            ExamRetaker_Form.DataGridView1.Columns("Test1_Result_Trial2").HeaderText = "Trial 2"
+            ExamRetaker_Form.DataGridView1.Columns("Test1_Result_Trial3").HeaderText = "Trial 3"
+            ExamRetaker_Form.DataGridView1.Columns("Test1_Judgement").HeaderText = "Judgement"
+
+            ExamRetaker_Form.DataGridView1.Columns("Test1_Date").HeaderCell.Style.BackColor = Color.FromArgb(249, 202, 36)
+            ExamRetaker_Form.DataGridView1.Columns("Test1_Result_Trial1").HeaderCell.Style.BackColor = Color.FromArgb(249, 202, 36)
+            ExamRetaker_Form.DataGridView1.Columns("Test1_Result_Trial2").HeaderCell.Style.BackColor = Color.FromArgb(249, 202, 36)
+            ExamRetaker_Form.DataGridView1.Columns("Test1_Result_Trial3").HeaderCell.Style.BackColor = Color.FromArgb(249, 202, 36)
+            ExamRetaker_Form.DataGridView1.Columns("Test1_Judgement").HeaderCell.Style.BackColor = Color.FromArgb(249, 202, 36)
+
+            ExamRetaker_Form.DataGridView1.Columns("Test2_Date").HeaderText = "2nd Exam"
+            ExamRetaker_Form.DataGridView1.Columns("Test2_Result_Trial1").HeaderText = "Trial 1"
+            ExamRetaker_Form.DataGridView1.Columns("Test2_Result_Trial2").HeaderText = "Trial 2"
+            ExamRetaker_Form.DataGridView1.Columns("Test2_Result_Trial3").HeaderText = "Trial 3"
+            ExamRetaker_Form.DataGridView1.Columns("Test2_Judgement").HeaderText = "Judgement"
+
+            ExamRetaker_Form.DataGridView1.Columns("Test2_Date").HeaderCell.Style.BackColor = Color.FromArgb(255, 190, 118)
+            ExamRetaker_Form.DataGridView1.Columns("Test2_Result_Trial1").HeaderCell.Style.BackColor = Color.FromArgb(255, 190, 118)
+            ExamRetaker_Form.DataGridView1.Columns("Test2_Result_Trial2").HeaderCell.Style.BackColor = Color.FromArgb(255, 190, 118)
+            ExamRetaker_Form.DataGridView1.Columns("Test2_Result_Trial3").HeaderCell.Style.BackColor = Color.FromArgb(255, 190, 118)
+            ExamRetaker_Form.DataGridView1.Columns("Test2_Judgement").HeaderCell.Style.BackColor = Color.FromArgb(255, 190, 118)
+
+            ExamRetaker_Form.DataGridView1.Columns("Test3_Date").HeaderText = "3rd Exam"
+            ExamRetaker_Form.DataGridView1.Columns("Test3_Result_Trial1").HeaderText = "Trial 1"
+            ExamRetaker_Form.DataGridView1.Columns("Test3_Result_Trial2").HeaderText = "Trial 2"
+            ExamRetaker_Form.DataGridView1.Columns("Test3_Result_Trial3").HeaderText = "Trial 3"
+            ExamRetaker_Form.DataGridView1.Columns("Test3_Judgement").HeaderText = "Judgement"
+
+            ExamRetaker_Form.DataGridView1.Columns("AAA_Exp_Date").HeaderText = "AAA Exp Date"
+
+            ExamRetaker_Form.DataGridView1.Columns("Test3_Date").HeaderCell.Style.BackColor = Color.FromArgb(255, 121, 121)
+            ExamRetaker_Form.DataGridView1.Columns("Test3_Result_Trial1").HeaderCell.Style.BackColor = Color.FromArgb(255, 121, 121)
+            ExamRetaker_Form.DataGridView1.Columns("Test3_Result_Trial2").HeaderCell.Style.BackColor = Color.FromArgb(255, 121, 121)
+            ExamRetaker_Form.DataGridView1.Columns("Test3_Result_Trial3").HeaderCell.Style.BackColor = Color.FromArgb(255, 121, 121)
+            ExamRetaker_Form.DataGridView1.Columns("Test3_Judgement").HeaderCell.Style.BackColor = Color.FromArgb(255, 121, 121)
+
+            ExamRetaker_Form.DataGridView1.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(223, 228, 234)
+            ExamRetaker_Form.DataGridView1.DefaultCellStyle.SelectionBackColor = Color.MediumSeaGreen
+            ExamRetaker_Form.DataGridView1.DefaultCellStyle.SelectionForeColor = Color.White
+
+            ExamRetaker_Form.DataGridView1.EnableHeadersVisualStyles = False
+            ExamRetaker_Form.DataGridView1.ColumnHeadersDefaultCellStyle.BackColor = Color.DarkGreen
+
+        End If
+        'Dbconnection.Close()
+        ConClose()
+    End Sub
+
+    Public count_Retaker As String
+
+    Sub Count_All_ExamRetaker()
+
+        count_Retaker = "SELECT COUNT(*) FROM AAA_Cert_Retaker_tb"
+        ConOpen()
+
+        Using command As New SqlCommand(count_Retaker, Dbconnection)
+            Dim rowCount As Integer = CInt(command.ExecuteScalar())
+            'Console.WriteLine(rowCount)
+            ExamRetaker_Form.lblCount.Text = rowCount
+        End Using
+        ConClose()
+    End Sub
+
+    Sub Show_ExamRetaker_Via_ValueStream()
+        Dim command As New SqlCommand("", Dbconnection)
+        Dim table As New DataTable
+
+        'Dbconnection.Open()
+        ConOpen()
+
+        Dim VS As String = ExamRetaker_Form.cboVaLStream.Text
+
+        If Dbconnection.State = ConnectionState.Open Then
+            command.Connection = Dbconnection
+
+            command.CommandText = $"Select Employee_Number, EmployeeName, Department, Line, Station, Test_Status, 
+                                 Test1_Date, Test1_Result_Trial1, Test1_Result_Trial2, Test1_Result_Trial3, Test1_Judgement, 
+                                 Test2_Date, Test2_Result_Trial1, Test2_Result_Trial2, Test2_Result_Trial3, Test2_Judgement, 
+                                 Test3_Date, Test3_Result_Trial1, Test3_Result_Trial2, Test3_Result_Trial3, Test3_Judgement,
+                                 AAA_Exp_Date 
+                                 From AAA_Cert_Retaker_tb WHERE Department = '{VS}' ORDER BY EmployeeName"
+
+            Dim rdr As SqlDataReader = command.ExecuteReader
+
+            table.Load(rdr)
+
+            ExamRetaker_Form.DataGridView1.DataSource = table
+
+            ' Bold the header cells
+            For Each column As DataGridViewColumn In ExamRetaker_Form.DataGridView1.Columns
+                column.HeaderCell.Style.Font = New Font("MS Reference Sans Serif", 10, FontStyle.Bold)
+                column.HeaderCell.Style.ForeColor = Color.White
+                column.HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter
+                column.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
+                column.DefaultCellStyle.Font = New Font("MS Reference Sans Serif", 8)
+            Next
+
+            ExamRetaker_Form.DataGridView1.Columns("Employee_Number").HeaderText = "Employee Number"
+            'ExamRetaker_Form.DataGridView1.Columns("Employee_Number").Width = 150 ' Set width in pixels
+            ExamRetaker_Form.DataGridView1.Columns("Employee_Number").AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells
+
+
+            ExamRetaker_Form.DataGridView1.Columns("EmployeeName").HeaderText = "Name"
+            ExamRetaker_Form.DataGridView1.Columns("EmployeeName").AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells
+            ExamRetaker_Form.DataGridView1.Columns("Department").HeaderText = "Department"
+            ExamRetaker_Form.DataGridView1.Columns("Department").AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells
+            ExamRetaker_Form.DataGridView1.Columns("Line").HeaderText = "Line"
+            ExamRetaker_Form.DataGridView1.Columns("Line").AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells
+            ExamRetaker_Form.DataGridView1.Columns("Station").HeaderText = "Station"
+
+            ExamRetaker_Form.DataGridView1.Columns("Test_Status").HeaderText = "Status"
+
+            ExamRetaker_Form.DataGridView1.Columns("Test1_Date").HeaderText = "1st Exam"
+            ExamRetaker_Form.DataGridView1.Columns("Test1_Result_Trial1").HeaderText = "Trial 1"
+            ExamRetaker_Form.DataGridView1.Columns("Test1_Result_Trial2").HeaderText = "Trial 2"
+            ExamRetaker_Form.DataGridView1.Columns("Test1_Result_Trial3").HeaderText = "Trial 3"
+            ExamRetaker_Form.DataGridView1.Columns("Test1_Judgement").HeaderText = "Judgement"
+
+            ExamRetaker_Form.DataGridView1.Columns("Test1_Date").HeaderCell.Style.BackColor = Color.FromArgb(249, 202, 36)
+            ExamRetaker_Form.DataGridView1.Columns("Test1_Result_Trial1").HeaderCell.Style.BackColor = Color.FromArgb(249, 202, 36)
+            ExamRetaker_Form.DataGridView1.Columns("Test1_Result_Trial2").HeaderCell.Style.BackColor = Color.FromArgb(249, 202, 36)
+            ExamRetaker_Form.DataGridView1.Columns("Test1_Result_Trial3").HeaderCell.Style.BackColor = Color.FromArgb(249, 202, 36)
+            ExamRetaker_Form.DataGridView1.Columns("Test1_Judgement").HeaderCell.Style.BackColor = Color.FromArgb(249, 202, 36)
+
+            ExamRetaker_Form.DataGridView1.Columns("Test2_Date").HeaderText = "2nd Exam"
+            ExamRetaker_Form.DataGridView1.Columns("Test2_Result_Trial1").HeaderText = "Trial 1"
+            ExamRetaker_Form.DataGridView1.Columns("Test2_Result_Trial2").HeaderText = "Trial 2"
+            ExamRetaker_Form.DataGridView1.Columns("Test2_Result_Trial3").HeaderText = "Trial 3"
+            ExamRetaker_Form.DataGridView1.Columns("Test2_Judgement").HeaderText = "Judgement"
+
+            ExamRetaker_Form.DataGridView1.Columns("Test2_Date").HeaderCell.Style.BackColor = Color.FromArgb(255, 190, 118)
+            ExamRetaker_Form.DataGridView1.Columns("Test2_Result_Trial1").HeaderCell.Style.BackColor = Color.FromArgb(255, 190, 118)
+            ExamRetaker_Form.DataGridView1.Columns("Test2_Result_Trial2").HeaderCell.Style.BackColor = Color.FromArgb(255, 190, 118)
+            ExamRetaker_Form.DataGridView1.Columns("Test2_Result_Trial3").HeaderCell.Style.BackColor = Color.FromArgb(255, 190, 118)
+            ExamRetaker_Form.DataGridView1.Columns("Test2_Judgement").HeaderCell.Style.BackColor = Color.FromArgb(255, 190, 118)
+
+            ExamRetaker_Form.DataGridView1.Columns("Test3_Date").HeaderText = "3rd Exam"
+            ExamRetaker_Form.DataGridView1.Columns("Test3_Result_Trial1").HeaderText = "Trial 1"
+            ExamRetaker_Form.DataGridView1.Columns("Test3_Result_Trial2").HeaderText = "Trial 2"
+            ExamRetaker_Form.DataGridView1.Columns("Test3_Result_Trial3").HeaderText = "Trial 3"
+            ExamRetaker_Form.DataGridView1.Columns("Test3_Judgement").HeaderText = "Judgement"
+
+            ExamRetaker_Form.DataGridView1.Columns("AAA_Exp_Date").HeaderText = "AAA Exp Date"
+
+            ExamRetaker_Form.DataGridView1.Columns("Test3_Date").HeaderCell.Style.BackColor = Color.FromArgb(255, 121, 121)
+            ExamRetaker_Form.DataGridView1.Columns("Test3_Result_Trial1").HeaderCell.Style.BackColor = Color.FromArgb(255, 121, 121)
+            ExamRetaker_Form.DataGridView1.Columns("Test3_Result_Trial2").HeaderCell.Style.BackColor = Color.FromArgb(255, 121, 121)
+            ExamRetaker_Form.DataGridView1.Columns("Test3_Result_Trial3").HeaderCell.Style.BackColor = Color.FromArgb(255, 121, 121)
+            ExamRetaker_Form.DataGridView1.Columns("Test3_Judgement").HeaderCell.Style.BackColor = Color.FromArgb(255, 121, 121)
+
+            ExamRetaker_Form.DataGridView1.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(223, 228, 234)
+            ExamRetaker_Form.DataGridView1.DefaultCellStyle.SelectionBackColor = Color.MediumSeaGreen
+            ExamRetaker_Form.DataGridView1.DefaultCellStyle.SelectionForeColor = Color.White
+
+            ExamRetaker_Form.DataGridView1.EnableHeadersVisualStyles = False
+            ExamRetaker_Form.DataGridView1.ColumnHeadersDefaultCellStyle.BackColor = Color.DarkGreen
+
+        End If
+        'Dbconnection.Close()
+        ConClose()
+    End Sub
+
+    Sub Count_ExamRetaker_Dept()
+
+        Dim dept As String = ExamRetaker_Form.cboVaLStream.Text
+
+        Dim query As String = $"SELECT COUNT(*) FROM AAA_Cert_Retaker_tb WHERE Department LIKE '{dept}'"
+
+        ConOpen()
+
+        Using command As New SqlCommand(query, Dbconnection)
+
+            Dim rowCount As Integer = 0
+            Dim result As Object = command.ExecuteScalar()
+            If result IsNot DBNull.Value AndAlso result IsNot Nothing Then
+                rowCount = CInt(result)
+            End If
+
+            ExamRetaker_Form.lblCount.Text = rowCount
+        End Using
+
+        ConClose()
+    End Sub
+
+
+    'Count how many retake
+    Public Retake_Occ As Integer
+    Sub Count_HM_Retake()
+
+        Dim Emp As String = Home_Form.txtEmpNum.Text
+        Dim Lin As String = Home_Form.txtLine.Text
+        Dim Sta As String = Home_Form.txtStation.Text
+        Dim Dep As String = Home_Form.txtValueStream.Text
+
+        Dim query As String = $"SELECT COUNT(*) FROM AAA_Cert_Retaker_tb WHERE Employee_Number = '{Emp}' AND Department = '{Dep}' AND 
+                                Line = '{Lin}' AND Station = '{Sta}'"
+
+        ConOpen()
+
+        Using command As New SqlCommand(query, Dbconnection)
+
+            Dim rowCount As Integer = 0
+            Dim result As Object = command.ExecuteScalar()
+            If result IsNot DBNull.Value AndAlso result IsNot Nothing Then
+                rowCount = CInt(result)
+            End If
+
+            Retake_Occ = rowCount
+        End Using
+
+        ConClose()
+    End Sub
 
 End Module

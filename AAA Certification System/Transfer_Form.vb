@@ -3,6 +3,11 @@
         Show_ReCertification()
         Count_Transfer_Employee()
         MsgBox("Please click on the employee name to enable it to take Re-Certification", MsgBoxStyle.Information)
+
+
+        For Each col As DataGridViewColumn In DataGridView1.Columns
+            col.SortMode = DataGridViewColumnSortMode.NotSortable
+        Next
     End Sub
 
     Private Sub cboValueStream_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cboValueStream.SelectedIndexChanged

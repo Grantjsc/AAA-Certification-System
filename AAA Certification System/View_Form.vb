@@ -15,6 +15,10 @@
 
         Show_All_EmpData()
         Count_Employee()
+
+        For Each col As DataGridViewColumn In DataGridView1.Columns
+            col.SortMode = DataGridViewColumnSortMode.NotSortable
+        Next
     End Sub
 
     Private Sub cboVaLStream_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cboVaLStream.SelectedIndexChanged
