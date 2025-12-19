@@ -373,6 +373,7 @@ Partial Class TrialResult_Form
         Me.Controls.Add(Me.Guna2GroupBox4)
         Me.Controls.Add(Me.lblMessName)
         Me.Controls.Add(Me.PictureBox_ExamStatus)
+        Me.DoubleBuffered = True
         Me.FormBorderStyle = System.Windows.Forms.FormBorderStyle.None
         Me.Name = "TrialResult_Form"
         Me.Text = "TrialResult_Form"

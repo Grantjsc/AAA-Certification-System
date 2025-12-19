@@ -179,6 +179,7 @@ Partial Class ExamRetaker_Form
         Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
         Me.ClientSize = New System.Drawing.Size(861, 711)
         Me.Controls.Add(Me.Guna2CustomGradientPanel1)
+        Me.DoubleBuffered = True
         Me.FormBorderStyle = System.Windows.Forms.FormBorderStyle.None
         Me.Name = "ExamRetaker_Form"
         Me.Text = "ExamRetaker_Form"

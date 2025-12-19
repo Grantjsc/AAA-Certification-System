@@ -110,11 +110,11 @@ Module Funtion_Module
         Main_Form.btnView.FillColor = Color.Transparent
         Main_Form.btnView.Image = My.Resources.search
 
-        Create_Form.Close()
-        Edit_Form.Close()
-        Transfer_Form.Close()
-        Update_Form.Close()
-        View_Form.Close()
+        'Create_Form.Close()
+        'Edit_Form.Close()
+        'Transfer_Form.Close()
+        'Update_Form.Close()
+        'View_Form.Close()
 
         With Home_Form
             .TopLevel = False
@@ -145,11 +145,11 @@ Module Funtion_Module
         Main_Form.btnView.FillColor = Color.Transparent
         Main_Form.btnView.Image = My.Resources.search
 
-        Home_Form.Close()
-        Edit_Form.Close()
-        Transfer_Form.Close()
-        Update_Form.Close()
-        View_Form.Close()
+        'Home_Form.Close()
+        'Edit_Form.Close()
+        'Transfer_Form.Close()
+        'Update_Form.Close()
+        'View_Form.Close()
 
         With Create_Form
             .TopLevel = False
@@ -180,11 +180,11 @@ Module Funtion_Module
         Main_Form.btnView.FillColor = Color.Transparent
         Main_Form.btnView.Image = My.Resources.search
 
-        Home_Form.Close()
-        Create_Form.Close()
-        Transfer_Form.Close()
-        Update_Form.Close()
-        View_Form.Close()
+        'Home_Form.Close()
+        'Create_Form.Close()
+        'Transfer_Form.Close()
+        'Update_Form.Close()
+        'View_Form.Close()
 
         With Edit_Form
             .TopLevel = False
@@ -215,11 +215,11 @@ Module Funtion_Module
         Main_Form.btnView.FillColor = Color.Transparent
         Main_Form.btnView.Image = My.Resources.search
 
-        Home_Form.Close()
-        Create_Form.Close()
-        Edit_Form.Close()
-        Update_Form.Close()
-        View_Form.Close()
+        'Home_Form.Close()
+        'Create_Form.Close()
+        'Edit_Form.Close()
+        'Update_Form.Close()
+        'View_Form.Close()
 
         With Transfer_Form
             .TopLevel = False
@@ -250,11 +250,11 @@ Module Funtion_Module
         Main_Form.btnView.FillColor = Color.Transparent
         Main_Form.btnView.Image = My.Resources.search
 
-        Home_Form.Close()
-        Create_Form.Close()
-        Edit_Form.Close()
-        Transfer_Form.Close()
-        View_Form.Close()
+        'Home_Form.Close()
+        'Create_Form.Close()
+        'Edit_Form.Close()
+        'Transfer_Form.Close()
+        'View_Form.Close()
 
         With Update_Form
             .TopLevel = False
@@ -285,11 +285,11 @@ Module Funtion_Module
         Main_Form.btnView.FillColor = Color.Orange
         Main_Form.btnView.Image = My.Resources.search__colored_
 
-        Home_Form.Close()
-        Create_Form.Close()
-        Edit_Form.Close()
-        Transfer_Form.Close()
-        Update_Form.Close()
+        'Home_Form.Close()
+        'Create_Form.Close()
+        'Edit_Form.Close()
+        'Transfer_Form.Close()
+        'Update_Form.Close()
 
         With View_Form
             .TopLevel = False

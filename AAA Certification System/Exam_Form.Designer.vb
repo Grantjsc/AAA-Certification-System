@@ -357,6 +357,7 @@ Partial Class Exam_Form
         Me.Controls.Add(Me.GroupBox_TestNum)
         Me.Controls.Add(Me.Label4)
         Me.Controls.Add(Me.PictureBox2)
+        Me.DoubleBuffered = True
         Me.FormBorderStyle = System.Windows.Forms.FormBorderStyle.None
         Me.Name = "Exam_Form"
         Me.Text = "Exam_Form"

@@ -1314,6 +1314,7 @@ Module Query_Module
 
 
     Public TrialResult_TrialNumber As Integer
+    Public ExamIsFailed As Boolean = False
 
     Public Sub Get_TestTrial_Result(Exam_ID As Integer, attempt As Integer)
         Try
@@ -1330,9 +1331,11 @@ Module Query_Module
 
                         Dim testStatus As String = displayReader("Test_Status").ToString()
                         If testStatus = "PASSED" Then
+                            ExamIsFailed = False
                             TrialResult_Form.PictureBox_ExamStatus.Image = My.Resources.pass
                             TrialResult_Form.lblMessName.Text = "Congrats " & Home_Form.txtName.Text & " you"
                         ElseIf testStatus = "FAILED" Then
+                            ExamIsFailed = True
                             TrialResult_Form.PictureBox_ExamStatus.Image = My.Resources.fail
                             TrialResult_Form.lblMessName.Text = "Sorry " & Home_Form.txtName.Text & " you"
                         End If
@@ -1500,7 +1503,7 @@ Module Query_Module
             End Select
 
             ' Retrieve Employee Answers and Judgement Data
-            Dim answerQuery As String = $"SELECT [Question_Num], [Test_Trial], [EmpAns], [Judgement] FROM AAA_Cert_ExamResult_tb WHERE Department = '{department2}' AND Station = '{station}' AND Employee_Number = '{idNumber}' AND Line = '{Line}' AND Test_Attempt = {Exam_Attempt}"
+            Dim answerQuery As String = $"SELECT [Question_Num], [Test_Trial], [EmpAns], [Judgement], [Image_Number] FROM AAA_Cert_ExamResult_tb WHERE Department = '{department2}' AND Station = '{station}' AND Employee_Number = '{idNumber}' AND Line = '{Line}' AND Test_Attempt = {Exam_Attempt}"
             Dim answerAdapter As New SqlDataAdapter(answerQuery, Dbconnection)
             Dim resultTable As New DataTable()
             answerAdapter.Fill(resultTable)
@@ -1530,187 +1533,6 @@ Module Query_Module
     Public Month_Saving As String = Date.Now.ToString("MMMM")
 
     Public Path_Saving As String '= "C:\Backup\AAA Certification"
-
-    Sub SaveARRReport(resultTable As DataTable, answerKeyTable As DataTable, inspectorName As String, idNumber As String, department As String, station As String)
-        ExcelPackage.LicenseContext = LicenseContext.NonCommercial
-        Dim dateNtime = DateTime.Now.ToString("MMM dd yyyy - HH_mmtt")
-
-        Select Case Exam_Attempt
-            Case 1
-                Take = "1st Take"
-            Case 2
-                Take = "2nd Take"
-            Case 3
-                Take = "3rd Take"
-        End Select
-
-        Get_SavingPath() 'get the folder path
-
-        Dim get_FolderPath As String = $"{Path_Saving}\AAA Certification\{Year_Saving}\{Month_Saving}\{Take} {inspectorName} {dateNtime}.xlsx"
-
-        Dim directoryPath As String = Path.GetDirectoryName(get_FolderPath)
-        If Not Directory.Exists(directoryPath) Then
-            Directory.CreateDirectory(directoryPath)
-        End If
-
-        Try
-            Dim logo As Bitmap = My.Resources.LF
-
-            Using ms As New MemoryStream()
-                logo.Save(ms, System.Drawing.Imaging.ImageFormat.Png)
-                ms.Position = 0
-
-                Using package As New ExcelPackage()
-                    Dim worksheet As ExcelWorksheet = package.Workbook.Worksheets.Add("ARR Form")
-                    worksheet.View.PageBreakView = True
-
-                    worksheet.Cells("A1:H1").Merge = True
-                    Dim picture = worksheet.Drawings.AddPicture("LF_Logo", ms)
-                    picture.SetPosition(0, 0)
-                    picture.SetSize(129, 28)
-
-                    worksheet.InsertRow(2, 1)
-
-                    worksheet.Cells("A2:H2").Merge = True
-                    worksheet.Cells("A2").Value = "ATTRIBUTE AGREEMENT ANALYSIS (ANSWER SHEET)"
-                    worksheet.Cells("A2").Style.Font.Size = 16
-                    worksheet.Cells("A2").Style.Font.Bold = True
-                    worksheet.Cells("A2").Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
-
-                    worksheet.Cells("A3").Value = "Inspector's Name:"
-                    worksheet.Cells("A3").Style.Font.Bold = True
-                    worksheet.Cells("B3:D3").Merge = True
-                    worksheet.Cells("B3").Value = inspectorName
-                    worksheet.Cells("B3:D3").Style.Border.Bottom.Style = ExcelBorderStyle.Thin
-                    worksheet.Cells("B3").Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
-
-                    worksheet.Cells("E3").Value = "Date Conducted:"
-                    worksheet.Cells("E3").Style.Font.Bold = True
-                    worksheet.Cells("F3:H3").Merge = True
-                    worksheet.Cells("F3").Value = DateTime.Now.ToString("M/d/yyyy")
-                    worksheet.Cells("F3:H3").Style.Border.Bottom.Style = ExcelBorderStyle.Thin
-                    worksheet.Cells("F3").Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
-
-                    worksheet.Cells("A4").Value = "ID Number / Stat:"
-                    worksheet.Cells("A4").Style.Font.Bold = True
-                    worksheet.Cells("B4:D4").Merge = True
-                    worksheet.Cells("B4").Value = $"{idNumber} / {station}"
-                    worksheet.Cells("B4:D4").Style.Border.Bottom.Style = ExcelBorderStyle.Thin
-                    worksheet.Cells("B4").Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
-                    worksheet.Cells("E4").Value = "Department:"
-                    worksheet.Cells("E4").Style.Font.Bold = True
-                    worksheet.Cells("F4:H4").Merge = True
-                    worksheet.Cells("F4").Value = department
-                    worksheet.Cells("F4:H4").Style.Border.Bottom.Style = ExcelBorderStyle.Thin
-                    worksheet.Cells("F4").Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
-
-                    worksheet.Cells("A6").Value = "Test Samples"
-                    worksheet.Cells("A6").Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
-                    worksheet.Cells("B6").Value = department
-                    worksheet.Cells("B6").Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
-                    worksheet.Cells("C6:D6").Merge = True
-                    worksheet.Cells("C6").Value = "TRIAL 1"
-                    worksheet.Cells("C6").Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
-                    worksheet.Cells("E6:F6").Merge = True
-                    worksheet.Cells("E6").Value = "TRIAL 2"
-                    worksheet.Cells("E6").Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
-                    worksheet.Cells("G6:H6").Merge = True
-                    worksheet.Cells("G6").Value = "TRIAL 3"
-                    worksheet.Cells("G6").Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
-                    worksheet.Cells("A6:H6").Style.Font.Bold = True
-                    worksheet.Cells("A6:H6").Style.Border.BorderAround(ExcelBorderStyle.Thick)
-
-                    ' Column Headers with Thick Border
-                    worksheet.Cells("A6").Value = "Test Samples"
-                    worksheet.Cells("A6").Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
-
-                    worksheet.Cells("B6").Value = department
-                    worksheet.Cells("B6").Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
-
-                    worksheet.Cells("C6:D6").Merge = True
-                    worksheet.Cells("C6").Value = "TRIAL 1"
-                    worksheet.Cells("C6").Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
-
-                    worksheet.Cells("E6:F6").Merge = True
-                    worksheet.Cells("E6").Value = "TRIAL 2"
-                    worksheet.Cells("E6").Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
-
-                    worksheet.Cells("G6:H6").Merge = True
-                    worksheet.Cells("G6").Value = "TRIAL 3"
-                    worksheet.Cells("G6").Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
-
-                    worksheet.Cells("A6:H6").Style.Font.Bold = True
-                    worksheet.Cells("A6:H6").Style.Border.BorderAround(ExcelBorderStyle.Thick)
-
-                    worksheet.Cells("A6:A59").Style.Border.BorderAround(ExcelBorderStyle.Thick)
-                    worksheet.Cells("B6:B59").Style.Border.BorderAround(ExcelBorderStyle.Thick)
-                    worksheet.Cells("C6:C59").Style.Border.BorderAround(ExcelBorderStyle.Thick)
-                    worksheet.Cells("E6:E59").Style.Border.BorderAround(ExcelBorderStyle.Thick)
-                    worksheet.Cells("G6:G59").Style.Border.BorderAround(ExcelBorderStyle.Thick)
-                    worksheet.Cells("H6:H59").Style.Border.BorderAround(ExcelBorderStyle.Thick)
-
-
-                    Dim totalMatched(3) As Integer
-                    Dim totalInspected(3) As Integer
-
-                    For i As Integer = 6 To 59
-                        worksheet.Cells($"C{i}:D{i}").Merge = True
-                        worksheet.Cells($"E{i}:F{i}").Merge = True
-                        worksheet.Cells($"G{i}:H{i}").Merge = True
-                        'worksheet.Cells($"H{i}:I{i}").Merge = True
-
-                        worksheet.Cells($"A{i}").Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
-                        worksheet.Cells($"B{i}").Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
-                        worksheet.Cells($"C{i}").Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
-                        worksheet.Cells($"E{i}").Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
-                        worksheet.Cells($"G{i}").Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
-                    Next
-
-                    For i As Integer = 0 To 49
-                        worksheet.Cells(i + 7, 1).Value = (i + 1).ToString()
-                        worksheet.Cells(i + 7, 2).Value = answerKeyTable.Rows(i)(department).ToString()
-
-                        For trialNum As Integer = 1 To 3
-                            Dim trialRow = resultTable.Select($"Question_Num = '{i + 1}' AND Test_Trial = '{trialNum.ToString()}'").FirstOrDefault()
-                            If trialRow IsNot Nothing Then
-                                Dim empAns = trialRow("EmpAns").ToString()
-                                Dim judgement = trialRow("Judgement").ToString()
-                                Dim colIndex As Integer = (trialNum - 1) * 2 + 3
-
-                                worksheet.Cells(i + 7, colIndex).Value = empAns
-                                totalInspected(trialNum) += 1
-
-                                If judgement.ToUpper() = "RIGHT" Then
-                                    worksheet.Cells(i + 7, colIndex).Style.Font.Color.SetColor(Color.Green)
-                                    totalMatched(trialNum) += 1
-                                ElseIf judgement.ToUpper() = "WRONG" Then
-                                    worksheet.Cells(i + 7, colIndex).Style.Font.Color.SetColor(Color.Red)
-                                End If
-                            End If
-                        Next
-                    Next
-
-                    Dim summaryRow As Integer = 57
-                    worksheet.Cells(summaryRow, 1).Value = "# Matched"
-                    worksheet.Cells(summaryRow + 1, 1).Value = "# Inspected"
-                    worksheet.Cells(summaryRow + 2, 1).Value = "% Agreement"
-
-                    For trialNum As Integer = 1 To 3
-                        Dim colIndex = (trialNum - 1) * 2 + 3
-                        worksheet.Cells(summaryRow, 1, summaryRow + 2, 8).Style.Border.BorderAround(ExcelBorderStyle.Thick)
-                        worksheet.Cells(summaryRow, colIndex).Value = totalMatched(trialNum)
-                        worksheet.Cells(summaryRow + 1, colIndex).Value = totalInspected(trialNum)
-                        worksheet.Cells(summaryRow + 2, colIndex).Value = If(totalInspected(trialNum) > 0, Math.Round((totalMatched(trialNum) / totalInspected(trialNum)) * 100, 2) & "%", "0%")
-                    Next
-
-                    worksheet.Cells.AutoFitColumns()
-                    package.SaveAs(New System.IO.FileInfo(get_FolderPath))
-                End Using
-            End Using
-        Catch ex As Exception
-            MsgBox(ex.Message, vbCritical)
-        End Try
-    End Sub
 
     'Sub SaveARRReport(resultTable As DataTable, answerKeyTable As DataTable, inspectorName As String, idNumber As String, department As String, station As String)
     '    ExcelPackage.LicenseContext = LicenseContext.NonCommercial
@@ -1801,18 +1623,35 @@ Module Query_Module
     '                worksheet.Cells("A6:H6").Style.Font.Bold = True
     '                worksheet.Cells("A6:H6").Style.Border.BorderAround(ExcelBorderStyle.Thick)
 
-    '                worksheet.Cells("A6:A60").Style.Border.BorderAround(ExcelBorderStyle.Thick)
+    '                ' Column Headers with Thick Border
+    '                worksheet.Cells("A6").Value = "Test Samples"
+    '                worksheet.Cells("A6").Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
+
+    '                worksheet.Cells("B6").Value = department
+    '                worksheet.Cells("B6").Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
+
+    '                worksheet.Cells("C6:D6").Merge = True
+    '                worksheet.Cells("C6").Value = "TRIAL 1"
+    '                worksheet.Cells("C6").Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
+
+    '                worksheet.Cells("E6:F6").Merge = True
+    '                worksheet.Cells("E6").Value = "TRIAL 2"
+    '                worksheet.Cells("E6").Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
+
+    '                worksheet.Cells("G6:H6").Merge = True
+    '                worksheet.Cells("G6").Value = "TRIAL 3"
+    '                worksheet.Cells("G6").Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
+
+    '                worksheet.Cells("A6:H6").Style.Font.Bold = True
+    '                worksheet.Cells("A6:H6").Style.Border.BorderAround(ExcelBorderStyle.Thick)
+
+    '                worksheet.Cells("A6:A59").Style.Border.BorderAround(ExcelBorderStyle.Thick)
     '                worksheet.Cells("B6:B59").Style.Border.BorderAround(ExcelBorderStyle.Thick)
     '                worksheet.Cells("C6:C59").Style.Border.BorderAround(ExcelBorderStyle.Thick)
     '                worksheet.Cells("E6:E59").Style.Border.BorderAround(ExcelBorderStyle.Thick)
     '                worksheet.Cells("G6:G59").Style.Border.BorderAround(ExcelBorderStyle.Thick)
     '                worksheet.Cells("H6:H59").Style.Border.BorderAround(ExcelBorderStyle.Thick)
 
-    '                worksheet.Cells("A60").Style.Border.BorderAround(ExcelBorderStyle.Thick)
-    '                worksheet.Cells("B60:H60").Style.Border.BorderAround(ExcelBorderStyle.Thick)
-    '                worksheet.Cells("B60:H60").Merge = True
-    '                worksheet.Cells("A60").Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
-    '                worksheet.Cells("B60").Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
 
     '                Dim totalMatched(3) As Integer
     '                Dim totalInspected(3) As Integer
@@ -1821,6 +1660,7 @@ Module Query_Module
     '                    worksheet.Cells($"C{i}:D{i}").Merge = True
     '                    worksheet.Cells($"E{i}:F{i}").Merge = True
     '                    worksheet.Cells($"G{i}:H{i}").Merge = True
+    '                    'worksheet.Cells($"H{i}:I{i}").Merge = True
 
     '                    worksheet.Cells($"A{i}").Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
     '                    worksheet.Cells($"B{i}").Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
@@ -1857,21 +1697,14 @@ Module Query_Module
     '                worksheet.Cells(summaryRow, 1).Value = "# Matched"
     '                worksheet.Cells(summaryRow + 1, 1).Value = "# Inspected"
     '                worksheet.Cells(summaryRow + 2, 1).Value = "% Agreement"
-    '                'worksheet.Cells(summaryRow + 3, 1).Value = "Kappa"
 
     '                For trialNum As Integer = 1 To 3
     '                    Dim colIndex = (trialNum - 1) * 2 + 3
-    '                    worksheet.Cells(summaryRow, 1, summaryRow + 3, 8).Style.Border.BorderAround(ExcelBorderStyle.Thick)
+    '                    worksheet.Cells(summaryRow, 1, summaryRow + 2, 8).Style.Border.BorderAround(ExcelBorderStyle.Thick)
     '                    worksheet.Cells(summaryRow, colIndex).Value = totalMatched(trialNum)
     '                    worksheet.Cells(summaryRow + 1, colIndex).Value = totalInspected(trialNum)
     '                    worksheet.Cells(summaryRow + 2, colIndex).Value = If(totalInspected(trialNum) > 0, Math.Round((totalMatched(trialNum) / totalInspected(trialNum)) * 100, 2) & "%", "0%")
     '                Next
-
-    '                Dim combinedKappa = CalculateKappaCombined(answerKeyTable, resultTable, department)
-    '                worksheet.Cells(60, 1).Value = "KAPPA"
-    '                worksheet.Cells(60, 2).Value = combinedKappa
-
-    '                Console.WriteLine(combinedKappa)
 
     '                worksheet.Cells.AutoFitColumns()
     '                package.SaveAs(New System.IO.FileInfo(get_FolderPath))
@@ -1882,73 +1715,231 @@ Module Query_Module
     '    End Try
     'End Sub
 
-    'Public Function CalculateKappaCombined(answerKeyTable As DataTable, resultTable As DataTable, department As String, Optional forceExpectedAgreement As Boolean = True) As Double
-    '    Dim aGood As Integer = 0, aNG As Integer = 0
-    '    Dim rGood As Integer = 0, rNG As Integer = 0
-    '    Dim correctCount As Integer = 0
-    '    Dim totalCount As Integer = 0
+    Sub SaveARRReport(resultTable As DataTable, answerKeyTable As DataTable, inspectorName As String, idNumber As String, department As String, station As String)
 
-    '    For i As Integer = 0 To 49
-    '        Dim correctAnswer As String = answerKeyTable.Rows(i)(department).ToString().Trim().ToUpper()
+        ExcelPackage.LicenseContext = LicenseContext.NonCommercial
+        Dim dateNtime = DateTime.Now.ToString("MMM dd yyyy - HH_mmtt")
 
-    '        For trial As Integer = 1 To 3
-    '            Dim questionNumber = (i + 1).ToString()
-    '            Dim currentTrial = trial.ToString()
+        Select Case Exam_Attempt
+            Case 1 : Take = "1st Take"
+            Case 2 : Take = "2nd Take"
+            Case 3 : Take = "3rd Take"
+        End Select
 
-    '            Dim trialRow = resultTable.AsEnumerable().FirstOrDefault(Function(row) _
-    '            row("Question_Num").ToString().Trim() = questionNumber AndAlso
-    '            row("Test_Trial").ToString().Trim() = currentTrial)
+        Get_SavingPath()
 
-    '            If trialRow IsNot Nothing Then
-    '                totalCount += 1
-    '                Dim empAns As String = trialRow("EmpAns").ToString().Trim().ToUpper()
+        Dim get_FolderPath As String = $"{Path_Saving}\AAA Certification\{Year_Saving}\{Month_Saving}\{Take} {inspectorName} {dateNtime}.xlsx"
 
-    '                ' Count actual answers
-    '                If empAns = "GOOD" Then rGood += 1
-    '                If empAns = "NO GOOD" Then rNG += 1
+        Dim directoryPath As String = Path.GetDirectoryName(get_FolderPath)
+        If Not Directory.Exists(directoryPath) Then
+            Directory.CreateDirectory(directoryPath)
+        End If
 
-    '                ' Count expected answers only when there's a match
-    '                If correctAnswer = "GOOD" Then aGood += 1
-    '                If correctAnswer = "NO GOOD" Then aNG += 1
+        Try
+            Dim logo As Bitmap = My.Resources.LF
 
-    '                If empAns = correctAnswer Then correctCount += 1
-    '            End If
-    '        Next
-    '    Next
+            Using ms As New MemoryStream()
+                logo.Save(ms, System.Drawing.Imaging.ImageFormat.Png)
+                ms.Position = 0
 
-    '    If totalCount = 0 Then Return 0
+                Using package As New ExcelPackage()
+                    Dim ws As ExcelWorksheet = package.Workbook.Worksheets.Add("ARR Form")
+                    ws.View.PageBreakView = True
 
-    '    Dim po As Double = correctCount / totalCount
-    '    Dim pe As Double
+                    '==========================================
+                    ' HEADER + LOGO
+                    '==========================================
+                    ws.Cells("A1:H1").Merge = True
+                    Dim picture = ws.Drawings.AddPicture("LF_Logo", ms)
+                    picture.SetPosition(0, 0)
+                    picture.SetSize(129, 28)
 
-    '    If forceExpectedAgreement Then
-    '        pe = 0.9
-    '    Else
-    '        ' Avoid division by zero
-    '        Dim refTotal = aGood + aNG
-    '        Dim respTotal = rGood + rNG
+                    ws.InsertRow(2, 1)
+                    ws.Cells("B2:J2").Merge = True
+                    ws.Cells("B2").Value = "ATTRIBUTE AGREEMENT ANALYSIS (ANSWER SHEET)"
+                    ws.Cells("B2").Style.Font.Size = 16
+                    ws.Cells("B2").Style.Font.Bold = True
+                    ws.Cells("B2").Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
 
-    '        If refTotal = 0 Or respTotal = 0 Then Return 0
+                    'Inspector
+                    ws.Cells("A3").Value = "Inspector's Name:"
+                    ws.Cells("A3").Style.Font.Bold = True
+                    ws.Cells("B3:D3").Merge = True
+                    ws.Cells("B3").Value = inspectorName
+                    ws.Cells("B3:D3").Style.Border.Bottom.Style = ExcelBorderStyle.Thin
+                    ws.Cells("B3").Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
 
-    '        Dim refGoodRatio As Double = aGood / refTotal
-    '        Dim refNGRatio As Double = aNG / refTotal
+                    'Date
+                    ws.Cells("H3").Value = "Date Conducted:"
+                    ws.Cells("H3").Style.Font.Bold = True
+                    ws.Cells("I3:K3").Merge = True
+                    ws.Cells("I3").Value = DateTime.Now.ToString("M/d/yyyy")
+                    ws.Cells("I3:K3").Style.Border.Bottom.Style = ExcelBorderStyle.Thin
+                    ws.Cells("I3").Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
 
-    '        Dim respGoodRatio As Double = rGood / respTotal
-    '        Dim respNGRatio As Double = rNG / respTotal
+                    'ID + Station
+                    ws.Cells("A4").Value = "ID Number / Stat:"
+                    ws.Cells("A4").Style.Font.Bold = True
+                    ws.Cells("B4:D4").Merge = True
+                    ws.Cells("B4").Value = $"{idNumber} / {station}"
+                    ws.Cells("B4:D4").Style.Border.Bottom.Style = ExcelBorderStyle.Thin
+                    ws.Cells("B4").Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
 
-    '        pe = (refGoodRatio * respGoodRatio) + (refNGRatio * respNGRatio)
-    '    End If
+                    'Department
+                    ws.Cells("H4").Value = "Department:"
+                    ws.Cells("H4").Style.Font.Bold = True
+                    ws.Cells("I4:K4").Merge = True
+                    ws.Cells("I4").Value = department
+                    ws.Cells("I4:K4").Style.Border.Bottom.Style = ExcelBorderStyle.Thin
+                    ws.Cells("I4").Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
 
-    '    If (1 - pe) = 0 Then Return 0
+                    '==========================================
+                    ' COLUMN HEADERS
+                    '==========================================
+                    ws.Cells("A6").Value = "Test Samples"
+                    ws.Cells("B6").Value = department
 
-    '    Dim kappa As Double = (po - pe) / (1 - pe)
-    '    Return Math.Round(kappa, 4)
-    'End Function
+                    ws.Cells("C6:D6").Merge = True
+                    ws.Cells("C6").Value = "TRIAL 1"
 
+                    ws.Cells("E6").Value = "TRIAL 1 Sample #"
 
+                    ws.Cells("F6:G6").Merge = True
+                    ws.Cells("F6").Value = "TRIAL 2"
 
+                    ws.Cells("H6").Value = "TRIAL 2 Sample #"
 
-    '=======================< FOR Transfer_Form >=====================
+                    ws.Cells("I6:J6").Merge = True
+                    ws.Cells("I6").Value = "TRIAL 3"
+
+                    ws.Cells("K6").Value = "TRIAL 3 Sample #"
+
+                    ws.Cells("A6:K6").Style.Font.Bold = True
+                    ws.Cells("A6:K6").Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
+                    ws.Cells("A6:K6").Style.Border.BorderAround(ExcelBorderStyle.Thick)
+
+                    'Borders left columns
+                    ws.Cells("A6:A59").Style.Border.BorderAround(ExcelBorderStyle.Thick)
+                    ws.Cells("B6:B59").Style.Border.BorderAround(ExcelBorderStyle.Thick)
+                    ws.Cells("C6:C59").Style.Border.BorderAround(ExcelBorderStyle.Thick)
+                    ws.Cells("E6:E59").Style.Border.BorderAround(ExcelBorderStyle.Thick)
+                    ws.Cells("G6:G59").Style.Border.BorderAround(ExcelBorderStyle.Thick)
+                    ws.Cells("I6:I59").Style.Border.BorderAround(ExcelBorderStyle.Thick)
+                    ws.Cells("K6:K59").Style.Border.BorderAround(ExcelBorderStyle.Thick)
+                    ws.Cells("K6:K59").Style.Border.BorderAround(ExcelBorderStyle.Thick)
+
+                    '==========================================
+                    ' BODY LOOP (50 Questions)
+                    '==========================================
+                    Dim totalMatched(3) As Integer
+                    Dim totalInspected(3) As Integer
+
+                    For i As Integer = 6 To 59
+                        ws.Cells($"C{i}:D{i}").Merge = True
+                        ws.Cells($"F{i}:G{i}").Merge = True
+                        ws.Cells($"I{i}:J{i}").Merge = True
+
+                        ws.Cells($"A{i}").Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
+                        ws.Cells($"B{i}").Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
+                        ws.Cells($"C{i}").Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
+                        ws.Cells($"E{i}").Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
+                        ws.Cells($"F{i}").Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
+                        ws.Cells($"H{i}").Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
+                        ws.Cells($"I{i}").Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
+                        ws.Cells($"K{i}").Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
+                    Next
+
+                    For i As Integer = 0 To 49
+                        ws.Cells(i + 7, 1).Value = (i + 1).ToString() ' A
+                        ws.Cells(i + 7, 2).Value = answerKeyTable.Rows(i)(department).ToString() ' B
+
+                        For trialNum As Integer = 1 To 3
+
+                            Dim trialRow = resultTable.Select($"Question_Num = '{i + 1}' AND Test_Trial = '{trialNum}'").FirstOrDefault()
+
+                            If trialRow IsNot Nothing Then
+
+                                '==========================================
+                                ' SAMPLE NUMBER (Image_Number) COLUMNS
+                                '==========================================
+                                Dim sampleCol As Integer
+                                Select Case trialNum
+                                    Case 1 : sampleCol = 5   ' Column E
+                                    Case 2 : sampleCol = 8   ' Column H
+                                    Case 3 : sampleCol = 11  ' Column K
+                                End Select
+
+                                Dim imgRaw As String = trialRow("Image_Number").ToString()
+                                Dim imgNum As String = Path.GetFileNameWithoutExtension(imgRaw)
+
+                                ws.Cells(i + 7, sampleCol).Value = imgNum
+                                ws.Cells(i + 7, sampleCol).Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
+
+                                '==========================================
+                                ' EMP ANSWER COLUMNS (Merged)
+                                ' Trial 1 → C:D
+                                ' Trial 2 → F:G
+                                ' Trial 3 → I:J
+                                '==========================================
+                                Dim ansCol As Integer
+                                Select Case trialNum
+                                    Case 1 : ansCol = 3   ' C
+                                    Case 2 : ansCol = 6   ' F
+                                    Case 3 : ansCol = 9   ' I
+                                End Select
+
+                                Dim empAns = trialRow("EmpAns").ToString()
+                                Dim judgement = trialRow("Judgement").ToString()
+
+                                ws.Cells(i + 7, ansCol).Value = empAns
+                                totalInspected(trialNum) += 1
+
+                                If judgement.ToUpper() = "RIGHT" Then
+                                    ws.Cells(i + 7, ansCol).Style.Font.Color.SetColor(Color.Green)
+                                    totalMatched(trialNum) += 1
+                                Else
+                                    ws.Cells(i + 7, ansCol).Style.Font.Color.SetColor(Color.Red)
+                                End If
+
+                            End If
+                        Next
+                    Next
+
+                    '==========================================
+                    ' SUMMARY ROWS
+                    '==========================================
+                    Dim summaryRow As Integer = 57
+                    ws.Cells(summaryRow, 1).Value = "# Matched"
+                    ws.Cells(summaryRow + 1, 1).Value = "# Inspected"
+                    ws.Cells(summaryRow + 2, 1).Value = "% Agreement"
+
+                    For trialNum As Integer = 1 To 3
+                        Dim ansCol As Integer
+                        Select Case trialNum
+                            Case 1 : ansCol = 3
+                            Case 2 : ansCol = 6
+                            Case 3 : ansCol = 9
+                        End Select
+
+                        ws.Cells(summaryRow, 1, summaryRow + 2, 11).Style.Border.BorderAround(ExcelBorderStyle.Thick)
+                        ws.Cells(summaryRow, ansCol).Value = totalMatched(trialNum)
+                        ws.Cells(summaryRow + 1, ansCol).Value = totalInspected(trialNum)
+                        ws.Cells(summaryRow + 2, ansCol).Value =
+                        If(totalInspected(trialNum) > 0,
+                           Math.Round((totalMatched(trialNum) / totalInspected(trialNum)) * 100, 2) & "%",
+                           "0%")
+                    Next
+
+                    ws.Cells.AutoFitColumns()
+                    package.SaveAs(New FileInfo(get_FolderPath))
+                End Using
+            End Using
+
+        Catch ex As Exception
+            MsgBox(ex.Message, vbCritical)
+        End Try
+
+    End Sub
 
 
     Public Recertify_ID As String
@@ -2330,6 +2321,103 @@ Module Query_Module
     Public View_Passed As Boolean = False
     Public View_Failed As Boolean = False
     Public View_All As Boolean = False
+
+    Sub Show_All_EmpData_WithLimit()
+        Dim command As New SqlCommand("", Dbconnection)
+        Dim table As New DataTable
+
+        'Dbconnection.Open()
+        ConOpen()
+
+        If Dbconnection.State = ConnectionState.Open Then
+            command.Connection = Dbconnection
+            command.CommandText = "Select TOP 50 Employee_Number, EmployeeName, Department, Line, Station, Test_Status, 
+                                 Test1_Date, Test1_Result_Trial1, Test1_Result_Trial2, Test1_Result_Trial3, Test1_Judgement, 
+                                 Test2_Date, Test2_Result_Trial1, Test2_Result_Trial2, Test2_Result_Trial3, Test2_Judgement, 
+                                 Test3_Date, Test3_Result_Trial1, Test3_Result_Trial2, Test3_Result_Trial3, Test3_Judgement,
+                                 AAA_Exp_Date 
+                                 From AAA_Cert_Masterlist_tb ORDER BY EmployeeName"
+
+            Dim rdr As SqlDataReader = command.ExecuteReader
+
+            table.Load(rdr)
+
+            View_Form.DataGridView1.DataSource = table
+
+            ' Bold the header cells
+            For Each column As DataGridViewColumn In View_Form.DataGridView1.Columns
+                column.HeaderCell.Style.Font = New Font("MS Reference Sans Serif", 10, FontStyle.Bold)
+                column.HeaderCell.Style.ForeColor = Color.White
+                column.HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter
+                column.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
+                column.DefaultCellStyle.Font = New Font("MS Reference Sans Serif", 8)
+            Next
+
+            View_Form.DataGridView1.Columns("Employee_Number").HeaderText = "Employee Number"
+            'View_Form.DataGridView1.Columns("Employee_Number").Width = 150 ' Set width in pixels
+            View_Form.DataGridView1.Columns("Employee_Number").AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells
+
+
+            View_Form.DataGridView1.Columns("EmployeeName").HeaderText = "Name"
+            View_Form.DataGridView1.Columns("EmployeeName").AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells
+            'View_Form.DataGridView1.Columns("EmployeeName").Width = 300 ' Set width in pixels
+            View_Form.DataGridView1.Columns("Department").HeaderText = "Department"
+            View_Form.DataGridView1.Columns("Department").AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells
+            View_Form.DataGridView1.Columns("Line").HeaderText = "Line"
+            View_Form.DataGridView1.Columns("Line").AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells
+            View_Form.DataGridView1.Columns("Station").HeaderText = "Station"
+
+            View_Form.DataGridView1.Columns("Test_Status").HeaderText = "Status"
+
+            View_Form.DataGridView1.Columns("Test1_Date").HeaderText = "1st Exam"
+            View_Form.DataGridView1.Columns("Test1_Result_Trial1").HeaderText = "Trial 1"
+            View_Form.DataGridView1.Columns("Test1_Result_Trial2").HeaderText = "Trial 2"
+            View_Form.DataGridView1.Columns("Test1_Result_Trial3").HeaderText = "Trial 3"
+            View_Form.DataGridView1.Columns("Test1_Judgement").HeaderText = "Judgement"
+
+            View_Form.DataGridView1.Columns("Test1_Date").HeaderCell.Style.BackColor = Color.FromArgb(249, 202, 36)
+            View_Form.DataGridView1.Columns("Test1_Result_Trial1").HeaderCell.Style.BackColor = Color.FromArgb(249, 202, 36)
+            View_Form.DataGridView1.Columns("Test1_Result_Trial2").HeaderCell.Style.BackColor = Color.FromArgb(249, 202, 36)
+            View_Form.DataGridView1.Columns("Test1_Result_Trial3").HeaderCell.Style.BackColor = Color.FromArgb(249, 202, 36)
+            View_Form.DataGridView1.Columns("Test1_Judgement").HeaderCell.Style.BackColor = Color.FromArgb(249, 202, 36)
+
+            View_Form.DataGridView1.Columns("Test2_Date").HeaderText = "2nd Exam"
+            View_Form.DataGridView1.Columns("Test2_Result_Trial1").HeaderText = "Trial 1"
+            View_Form.DataGridView1.Columns("Test2_Result_Trial2").HeaderText = "Trial 2"
+            View_Form.DataGridView1.Columns("Test2_Result_Trial3").HeaderText = "Trial 3"
+            View_Form.DataGridView1.Columns("Test2_Judgement").HeaderText = "Judgement"
+
+            View_Form.DataGridView1.Columns("Test2_Date").HeaderCell.Style.BackColor = Color.FromArgb(255, 190, 118)
+            View_Form.DataGridView1.Columns("Test2_Result_Trial1").HeaderCell.Style.BackColor = Color.FromArgb(255, 190, 118)
+            View_Form.DataGridView1.Columns("Test2_Result_Trial2").HeaderCell.Style.BackColor = Color.FromArgb(255, 190, 118)
+            View_Form.DataGridView1.Columns("Test2_Result_Trial3").HeaderCell.Style.BackColor = Color.FromArgb(255, 190, 118)
+            View_Form.DataGridView1.Columns("Test2_Judgement").HeaderCell.Style.BackColor = Color.FromArgb(255, 190, 118)
+
+            View_Form.DataGridView1.Columns("Test3_Date").HeaderText = "3rd Exam"
+            View_Form.DataGridView1.Columns("Test3_Result_Trial1").HeaderText = "Trial 1"
+            View_Form.DataGridView1.Columns("Test3_Result_Trial2").HeaderText = "Trial 2"
+            View_Form.DataGridView1.Columns("Test3_Result_Trial3").HeaderText = "Trial 3"
+            View_Form.DataGridView1.Columns("Test3_Judgement").HeaderText = "Judgement"
+
+            View_Form.DataGridView1.Columns("AAA_Exp_Date").HeaderText = "AAA Exp Date"
+
+            View_Form.DataGridView1.Columns("Test3_Date").HeaderCell.Style.BackColor = Color.FromArgb(255, 121, 121)
+            View_Form.DataGridView1.Columns("Test3_Result_Trial1").HeaderCell.Style.BackColor = Color.FromArgb(255, 121, 121)
+            View_Form.DataGridView1.Columns("Test3_Result_Trial2").HeaderCell.Style.BackColor = Color.FromArgb(255, 121, 121)
+            View_Form.DataGridView1.Columns("Test3_Result_Trial3").HeaderCell.Style.BackColor = Color.FromArgb(255, 121, 121)
+            View_Form.DataGridView1.Columns("Test3_Judgement").HeaderCell.Style.BackColor = Color.FromArgb(255, 121, 121)
+
+            View_Form.DataGridView1.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(223, 228, 234)
+            View_Form.DataGridView1.DefaultCellStyle.SelectionBackColor = Color.MediumSeaGreen
+            View_Form.DataGridView1.DefaultCellStyle.SelectionForeColor = Color.White
+
+            View_Form.DataGridView1.EnableHeadersVisualStyles = False
+            View_Form.DataGridView1.ColumnHeadersDefaultCellStyle.BackColor = Color.DarkGreen
+
+        End If
+        'Dbconnection.Close()
+        ConClose()
+    End Sub
     Sub Show_All_EmpData()
         Dim command As New SqlCommand("", Dbconnection)
         Dim table As New DataTable

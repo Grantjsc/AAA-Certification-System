@@ -6,7 +6,11 @@
     Private Sub btnClose_Click(sender As Object, e As EventArgs) Handles btnClose.Click
         preventClose = False
         Me.Close()
-        DeleteExamResult()
+
+        If ExamIsFailed = True Then
+            DeleteExamResult()
+        End If
+
         Load_Home()
     End Sub
 

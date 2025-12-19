@@ -1,7 +1,12 @@
 ﻿Public Class Edit_Form
     Private Sub txtEmpNum_KeyUp(sender As Object, e As KeyEventArgs) Handles txtEmpNum.KeyUp
         If e.KeyCode = Keys.Enter Then
+            Loading_Form.Show()
+            Loading_Form.Refresh()
+
             Get_EmployeeData_Edit()
+
+            Loading_Form.Close()
         End If
     End Sub
 

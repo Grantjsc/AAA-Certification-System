@@ -13,8 +13,15 @@
         View_Failed = False
         View_All = True
 
-        Show_All_EmpData()
+        Loading_Form.Show()
+        Loading_Form.Refresh()
+
+        Show_All_EmpData_WithLimit()
         Count_Employee()
+
+        Loading_Form.Close()
+
+        MsgBox("Please click the Load All button to view the complete list.", MsgBoxStyle.Information)
 
         For Each col As DataGridViewColumn In DataGridView1.Columns
             col.SortMode = DataGridViewColumnSortMode.NotSortable
@@ -24,19 +31,40 @@
     Private Sub cboVaLStream_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cboVaLStream.SelectedIndexChanged
         If cboVaLStream.Text = "ALL" Then
             If View_All = True Then
+                Loading_Form.Show()
+                Loading_Form.Refresh()
+
                 Show_All_EmpData()
                 Count_Employee()
 
+                Loading_Form.Close()
+
             ElseIf View_Passed = True Then
+                Loading_Form.Show()
+                Loading_Form.Refresh()
+
                 Show_All_EmpData_Passed()
                 Count_Employee()
+
+                Loading_Form.Close()
+
             ElseIf View_Failed = True Then
+                Loading_Form.Show()
+                Loading_Form.Refresh()
+
                 Show_All_EmpData_Failed()
                 Count_Employee()
+
+                Loading_Form.Close()
             End If
         Else
+            Loading_Form.Show()
+            Loading_Form.Refresh()
+
             Show_EmpData_Via_ValueStream()
             Count_Employee_Dept()
+
+            Loading_Form.Close()
         End If
     End Sub
 
@@ -56,8 +84,16 @@
         View_Failed = False
         View_All = False
 
+        Loading_Form.Show()
+        Loading_Form.Refresh()
+
         Show_All_EmpData_Passed()
         Count_Employee()
+
+        Loading_Form.Close()
+
+        btnLoadAll.Visible = False
+
     End Sub
     Private Sub btnFailed_Click(sender As Object, e As EventArgs) Handles btnFailed.Click
         btnPassed.ForeColor = Color.Black
@@ -75,8 +111,15 @@
         View_Failed = True
         View_All = False
 
+        Loading_Form.Show()
+        Loading_Form.Refresh()
+
         Show_All_EmpData_Failed()
         Count_Employee()
+
+        Loading_Form.Close()
+
+        btnLoadAll.Visible = False
 
         MsgBox("Please click on the employee name to enable it to retake the AAA examination.", MsgBoxStyle.Information)
     End Sub
@@ -97,8 +140,15 @@
         View_Failed = False
         View_All = True
 
-        Show_All_EmpData()
+        Loading_Form.Show()
+        Loading_Form.Refresh()
+
+        Show_All_EmpData_WithLimit()
         Count_Employee()
+
+        Loading_Form.Close()
+
+        btnLoadAll.Visible = True
     End Sub
 
     Private Sub DataGridView1_CellDoubleClick(sender As Object, e As DataGridViewCellEventArgs) Handles DataGridView1.CellDoubleClick
@@ -113,5 +163,15 @@
             Get_Retakers_Data()
             'RetakeQstn_Form.ShowDialog()
         End If
+    End Sub
+
+    Private Sub btnLoadAll_Click(sender As Object, e As EventArgs) Handles btnLoadAll.Click
+        Loading_Form.Show()
+        Loading_Form.Refresh()
+
+        Show_All_EmpData()
+        Count_Employee()
+
+        Loading_Form.Close()
     End Sub
 End Class

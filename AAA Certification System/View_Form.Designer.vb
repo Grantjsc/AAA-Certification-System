@@ -32,6 +32,7 @@ Partial Class View_Form
         Me.Label1 = New System.Windows.Forms.Label()
         Me.cboVaLStream = New Guna.UI2.WinForms.Guna2ComboBox()
         Me.DataGridView1 = New System.Windows.Forms.DataGridView()
+        Me.btnLoadAll = New Guna.UI2.WinForms.Guna2Button()
         Me.Guna2CustomGradientPanel1.SuspendLayout()
         Me.Guna2GroupBox1.SuspendLayout()
         CType(Me.DataGridView1, System.ComponentModel.ISupportInitialize).BeginInit()
@@ -56,6 +57,7 @@ Partial Class View_Form
         Me.Guna2CustomGradientPanel1.AutoScroll = True
         Me.Guna2CustomGradientPanel1.BorderColor = System.Drawing.Color.Orange
         Me.Guna2CustomGradientPanel1.BorderThickness = 10
+        Me.Guna2CustomGradientPanel1.Controls.Add(Me.btnLoadAll)
         Me.Guna2CustomGradientPanel1.Controls.Add(Me.Guna2GroupBox1)
         Me.Guna2CustomGradientPanel1.Controls.Add(Me.btnAll)
         Me.Guna2CustomGradientPanel1.Controls.Add(Me.btnFailed)
@@ -212,12 +214,35 @@ Partial Class View_Form
         Me.DataGridView1.Size = New System.Drawing.Size(779, 465)
         Me.DataGridView1.TabIndex = 163
         '
+        'btnLoadAll
+        '
+        Me.btnLoadAll.Anchor = CType((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
+        Me.btnLoadAll.BackColor = System.Drawing.Color.Transparent
+        Me.btnLoadAll.BorderRadius = 5
+        Me.btnLoadAll.BorderThickness = 2
+        Me.btnLoadAll.DisabledState.BorderColor = System.Drawing.Color.DarkGray
+        Me.btnLoadAll.DisabledState.CustomBorderColor = System.Drawing.Color.DarkGray
+        Me.btnLoadAll.DisabledState.FillColor = System.Drawing.Color.FromArgb(CType(CType(169, Byte), Integer), CType(CType(169, Byte), Integer), CType(CType(169, Byte), Integer))
+        Me.btnLoadAll.DisabledState.ForeColor = System.Drawing.Color.FromArgb(CType(CType(141, Byte), Integer), CType(CType(141, Byte), Integer), CType(CType(141, Byte), Integer))
+        Me.btnLoadAll.FillColor = System.Drawing.SystemColors.Control
+        Me.btnLoadAll.Font = New System.Drawing.Font("Segoe UI", 12.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.btnLoadAll.ForeColor = System.Drawing.Color.Black
+        Me.btnLoadAll.ImageAlign = System.Windows.Forms.HorizontalAlignment.Left
+        Me.btnLoadAll.ImageSize = New System.Drawing.Size(25, 25)
+        Me.btnLoadAll.Location = New System.Drawing.Point(711, 108)
+        Me.btnLoadAll.Name = "btnLoadAll"
+        Me.btnLoadAll.Size = New System.Drawing.Size(111, 33)
+        Me.btnLoadAll.TabIndex = 229
+        Me.btnLoadAll.Text = "Load All"
+        Me.btnLoadAll.TextOffset = New System.Drawing.Point(5, 0)
+        '
         'View_Form
         '
         Me.AutoScaleDimensions = New System.Drawing.SizeF(6.0!, 13.0!)
         Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
         Me.ClientSize = New System.Drawing.Size(861, 711)
         Me.Controls.Add(Me.Guna2CustomGradientPanel1)
+        Me.DoubleBuffered = True
         Me.FormBorderStyle = System.Windows.Forms.FormBorderStyle.None
         Me.Name = "View_Form"
         Me.Text = "View_Form"
@@ -239,4 +264,5 @@ Partial Class View_Form
     Friend WithEvents btnAll As Guna.UI2.WinForms.Guna2Button
     Friend WithEvents lblCount As Label
     Friend WithEvents Guna2GroupBox1 As Guna.UI2.WinForms.Guna2GroupBox
+    Friend WithEvents btnLoadAll As Guna.UI2.WinForms.Guna2Button
 End Class

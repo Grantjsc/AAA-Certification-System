@@ -269,6 +269,7 @@ Partial Class ExamResult_Form
         Me.Controls.Add(Me.btnClose)
         Me.Controls.Add(Me.PictureBox2)
         Me.Controls.Add(Me.Guna2GroupBox4)
+        Me.DoubleBuffered = True
         Me.FormBorderStyle = System.Windows.Forms.FormBorderStyle.None
         Me.Name = "ExamResult_Form"
         Me.Text = "ExamResult_Form"

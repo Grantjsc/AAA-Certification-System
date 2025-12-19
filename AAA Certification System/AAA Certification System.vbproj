@@ -29,7 +29,7 @@
     <PublisherName>Littelfuse Philippines %28TSG%29 - Grant Catapang</PublisherName>
     <CreateWebPageOnPublish>true</CreateWebPageOnPublish>
     <WebPage>installer.htm</WebPage>
-    <ApplicationRevision>14</ApplicationRevision>
+    <ApplicationRevision>15</ApplicationRevision>
     <ApplicationVersion>1.0.0.%2a</ApplicationVersion>
     <UseApplicationTrust>false</UseApplicationTrust>
     <CreateDesktopShortcut>true</CreateDesktopShortcut>
@@ -194,6 +194,12 @@
     <Compile Include="Exam_Form.vb">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="Loading_Form.Designer.vb">
+      <DependentUpon>Loading_Form.vb</DependentUpon>
+    </Compile>
+    <Compile Include="Loading_Form.vb">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="NonDisclosure_Form.Designer.vb">
       <DependentUpon>NonDisclosure_Form.vb</DependentUpon>
     </Compile>
@@ -298,6 +304,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Exam_Form.resx">
       <DependentUpon>Exam_Form.vb</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Loading_Form.resx">
+      <DependentUpon>Loading_Form.vb</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="NonDisclosure_Form.resx">
       <DependentUpon>NonDisclosure_Form.vb</DependentUpon>

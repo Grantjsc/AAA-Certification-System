@@ -61,9 +61,9 @@ Partial Class LogIn_Form
         Me.Label3.Location = New System.Drawing.Point(11, 690)
         Me.Label3.Margin = New System.Windows.Forms.Padding(2, 0, 2, 0)
         Me.Label3.Name = "Label3"
-        Me.Label3.Size = New System.Drawing.Size(163, 12)
+        Me.Label3.Size = New System.Drawing.Size(168, 12)
         Me.Label3.TabIndex = 129
-        Me.Label3.Text = "© LF Philipines - TSG 2025 (G.Catapang)"
+        Me.Label3.Text = "© LF Philippines - TSG 2025 (G.Catapang)"
         '
         'Label4
         '
@@ -159,6 +159,7 @@ Partial Class LogIn_Form
         Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
         Me.ClientSize = New System.Drawing.Size(984, 711)
         Me.Controls.Add(Me.Guna2CustomGradientPanel1)
+        Me.DoubleBuffered = True
         Me.FormBorderStyle = System.Windows.Forms.FormBorderStyle.None
         Me.Name = "LogIn_Form"
         Me.Text = "LogIn_Form"
